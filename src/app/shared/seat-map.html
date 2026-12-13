@@ -1,0 +1,72 @@
+<div class="seat-map">
+  <p id="seat-map-help" class="seat-map__help">
+    Use <kbd>Tab</kbd> para entrar no mapa, as <kbd>setas</kbd> para navegar entre assentos e
+    <kbd>Enter</kbd> ou <kbd>Espaço</kbd> para selecionar.
+  </p>
+  <svg
+    class="seat-map__svg"
+    [attr.viewBox]="'0 0 ' + width + ' ' + layout().height"
+    role="group"
+    aria-label="Mapa de assentos"
+    aria-describedby="seat-map-help"
+  >
+    <rect x="120" y="8" [attr.width]="width - 240" height="40" rx="10" class="seat-map__stage" />
+    <text
+      [attr.x]="width / 2"
+      y="34"
+      text-anchor="middle"
+      class="seat-map__stage-label"
+      aria-hidden="true"
+    >
+      PALCO
+    </text>
+
+    @for (band of layout().bands; track band.sectorId) {
+      <text
+        [attr.x]="width / 2"
+        [attr.y]="band.labelY"
+        text-anchor="middle"
+        class="seat-map__sector-label"
+        [attr.fill]="band.color"
+        aria-hidden="true"
+      >
+        {{ band.name }}
+      </text>
+    }
+
+    @for (seat of layout().seats; track seat.id) {
+      <rect
+        class="seat"
+        [class.seat--occupied]="seat.status === 'occupied'"
+        [class.seat--selected]="isSelected(seat)"
+        [attr.data-seat]="seat.id"
+        [attr.x]="seat.x"
+        [attr.y]="seat.y"
+        [attr.width]="size"
+        [attr.height]="size"
+        rx="6"
+        [attr.fill]="fill(seat)"
+        role="checkbox"
+        [attr.aria-checked]="isSelected(seat)"
+        [attr.aria-disabled]="seat.status === 'occupied'"
+        [attr.aria-label]="label(seat)"
+        [attr.tabindex]="seat.id === tabStopId() ? 0 : -1"
+        (click)="toggle(seat)"
+        (keydown)="onKeydown($event, seat)"
+        (focus)="onFocus(seat)"
+      >
+        <title>{{ label(seat) }}</title>
+      </rect>
+    }
+  </svg>
+
+  <ul class="legend" aria-label="Legenda do mapa">
+    @for (sector of event().sectors; track sector.id) {
+      <li>
+        <span class="legend__swatch" [style.background]="sector.color"></span>{{ sector.name }}
+      </li>
+    }
+    <li><span class="legend__swatch legend__swatch--selected"></span>Selecionado</li>
+    <li><span class="legend__swatch legend__swatch--occupied"></span>Ocupado</li>
+  </ul>
+</div>

@@ -1,0 +1,241 @@
+<nav aria-label="Trilha de navegação" class="breadcrumb">
+  <a routerLink="/carrinho">Carrinho</a> <span aria-hidden="true">›</span> <span>Pagamento</span>
+</nav>
+<h1>Pagamento</h1>
+<app-reservation-timer />
+
+<div class="cart-layout">
+  <form class="card checkout-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitted() && form.invalid) {
+      <p class="alert alert--error" role="alert">
+        Revise os campos destacados antes de concluir a compra.
+      </p>
+    }
+
+    <fieldset>
+      <legend>Dados do comprador</legend>
+      <div class="field">
+        <label for="c-name">Nome completo</label>
+        <input
+          id="c-name"
+          formControlName="name"
+          autocomplete="name"
+          [attr.aria-invalid]="!!error('name')"
+          [attr.aria-describedby]="error('name') ? 'e-name' : null"
+        />
+        @if (error('name'); as msg) {
+          <p class="field__error" id="e-name">{{ msg }}</p>
+        }
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="c-email">E-mail</label>
+          <input
+            id="c-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            [attr.aria-invalid]="!!error('email')"
+            [attr.aria-describedby]="error('email') ? 'e-email' : null"
+          />
+          @if (error('email'); as msg) {
+            <p class="field__error" id="e-email">{{ msg }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="c-cpf">CPF</label>
+          <input
+            id="c-cpf"
+            formControlName="cpf"
+            inputmode="numeric"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            (input)="mask('cpf', $event)"
+            [attr.aria-invalid]="!!error('cpf')"
+            [attr.aria-describedby]="error('cpf') ? 'e-cpf' : null"
+          />
+          @if (error('cpf'); as msg) {
+            <p class="field__error" id="e-cpf">{{ msg }}</p>
+          }
+        </div>
+      </div>
+      @if (hasMeia()) {
+        <div class="field field--check">
+          <input
+            id="c-meia"
+            type="checkbox"
+            formControlName="meiaDeclaration"
+            [attr.aria-invalid]="!!error('meiaDeclaration')"
+            [attr.aria-describedby]="error('meiaDeclaration') ? 'e-meia' : null"
+          />
+          <label for="c-meia"
+            >Declaro ter direito à meia-entrada e que apresentarei o documento comprobatório na
+            entrada.</label
+          >
+        </div>
+        @if (error('meiaDeclaration'); as msg) {
+          <p class="field__error" id="e-meia">{{ msg }}</p>
+        }
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Forma de pagamento</legend>
+      <div class="segmented">
+        <label class="segmented__option" [class.is-active]="method() === 'cartao'">
+          <input type="radio" formControlName="method" value="cartao" /> 💳 Cartão de crédito
+        </label>
+        <label class="segmented__option" [class.is-active]="method() === 'pix'">
+          <input type="radio" formControlName="method" value="pix" /> ⚡ PIX
+        </label>
+      </div>
+
+      @if (method() === 'cartao') {
+        <div formGroupName="card" class="card-fields">
+          <p class="muted small">
+            Pagamento simulado: use um número de teste, como 4111 1111 1111 1111.
+          </p>
+          <div class="field">
+            <label for="c-number"
+              >Número do cartão <span class="chip">{{ brand() }}</span></label
+            >
+            <input
+              id="c-number"
+              formControlName="number"
+              inputmode="numeric"
+              autocomplete="cc-number"
+              placeholder="0000 0000 0000 0000"
+              maxlength="23"
+              (input)="mask('card.number', $event)"
+              [attr.aria-invalid]="!!error('card.number')"
+              [attr.aria-describedby]="error('card.number') ? 'e-number' : null"
+            />
+            @if (error('card.number'); as msg) {
+              <p class="field__error" id="e-number">{{ msg }}</p>
+            }
+          </div>
+          <div class="field">
+            <label for="c-holder">Nome impresso no cartão</label>
+            <input
+              id="c-holder"
+              formControlName="holder"
+              autocomplete="cc-name"
+              [attr.aria-invalid]="!!error('card.holder')"
+              [attr.aria-describedby]="error('card.holder') ? 'e-holder' : null"
+            />
+            @if (error('card.holder'); as msg) {
+              <p class="field__error" id="e-holder">{{ msg }}</p>
+            }
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="c-expiry">Validade</label>
+              <input
+                id="c-expiry"
+                formControlName="expiry"
+                inputmode="numeric"
+                placeholder="MM/AA"
+                maxlength="5"
+                autocomplete="cc-exp"
+                (input)="mask('card.expiry', $event)"
+                [attr.aria-invalid]="!!error('card.expiry')"
+                [attr.aria-describedby]="error('card.expiry') ? 'e-expiry' : null"
+              />
+              @if (error('card.expiry'); as msg) {
+                <p class="field__error" id="e-expiry">{{ msg }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="c-cvv">CVV</label>
+              <input
+                id="c-cvv"
+                formControlName="cvv"
+                inputmode="numeric"
+                maxlength="4"
+                autocomplete="cc-csc"
+                [attr.aria-invalid]="!!error('card.cvv')"
+                [attr.aria-describedby]="error('card.cvv') ? 'e-cvv' : null"
+              />
+              @if (error('card.cvv'); as msg) {
+                <p class="field__error" id="e-cvv">{{ msg }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="c-installments">Parcelas</label>
+              <select id="c-installments" formControlName="installments">
+                @for (opt of installmentOptions(); track opt.value) {
+                  <option [ngValue]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="pix">
+          <app-qr-code [value]="pixPayload()" label="QR Code PIX simulado" [pixels]="180" />
+          <div>
+            <p><strong>PIX simulado</strong> — nenhum valor será cobrado.</p>
+            <label for="c-pix-code" class="small">Código copia e cola</label>
+            <textarea id="c-pix-code" class="pix__code" readonly rows="3">{{
+              pixPayload()
+            }}</textarea>
+            <p class="muted small">Ao concluir, o pagamento é aprovado instantaneamente.</p>
+          </div>
+        </div>
+      }
+    </fieldset>
+
+    <div class="field field--check">
+      <input
+        id="c-terms"
+        type="checkbox"
+        formControlName="terms"
+        [attr.aria-invalid]="!!error('terms')"
+        [attr.aria-describedby]="error('terms') ? 'e-terms' : null"
+      />
+      <label for="c-terms">Li e aceito os termos de compra e a política de cancelamento.</label>
+    </div>
+    @if (error('terms'); as msg) {
+      <p class="field__error" id="e-terms">{{ msg }}</p>
+    }
+
+    <button type="submit" class="btn btn--block btn--lg">
+      {{ method() === 'pix' ? 'Confirmar pagamento PIX' : 'Pagar' }} {{ cart.totals().total | brl }}
+    </button>
+  </form>
+
+  <aside class="card summary" aria-labelledby="pedido-titulo">
+    <h2 id="pedido-titulo">Seu pedido</h2>
+    @if (event(); as ev) {
+      <p>
+        <strong>{{ ev.title }}</strong
+        ><br /><span class="muted">{{ ev.venue }}, {{ ev.city }}</span>
+      </p>
+    }
+    <ul class="selection-list">
+      @for (item of cart.items(); track item.seatId) {
+        <li>
+          <span
+            >{{ item.sectorName }} · {{ item.row }}{{ item.number }} ({{
+              item.type === 'meia' ? 'meia' : 'inteira'
+            }})</span
+          >
+        </li>
+      }
+    </ul>
+    <dl class="totals">
+      <div>
+        <dt>Ingressos</dt>
+        <dd>{{ cart.totals().subtotal | brl }}</dd>
+      </div>
+      <div>
+        <dt>Taxa de conveniência</dt>
+        <dd>{{ cart.totals().fee | brl }}</dd>
+      </div>
+      <div class="totals__total">
+        <dt>Total</dt>
+        <dd>{{ cart.totals().total | brl }}</dd>
+      </div>
+    </dl>
+  </aside>
+</div>

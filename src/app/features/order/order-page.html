@@ -1,0 +1,92 @@
+@if (order(); as o) {
+  @if (novo()) {
+    <div class="alert alert--success" role="status">
+      🎉 Compra confirmada! Pedido <strong>{{ o.id }}</strong>. Enviamos (de mentirinha) os
+      ingressos para {{ o.buyerEmail }}.
+    </div>
+  }
+  <nav aria-label="Trilha de navegação" class="breadcrumb no-print">
+    <a routerLink="/meus-ingressos">Meus ingressos</a> <span aria-hidden="true">›</span>
+    <span>{{ o.id }}</span>
+  </nav>
+  <h1>{{ o.eventTitle }}</h1>
+  <p class="muted">
+    <time [attr.datetime]="o.eventDate">{{
+      o.eventDate | date: "EEEE, dd 'de' MMMM 'às' HH:mm"
+    }}</time>
+    · {{ o.venue }}, {{ o.city }}
+  </p>
+
+  <ul class="tickets">
+    @for (t of o.tickets; track t.code) {
+      <li class="ticket">
+        <div class="ticket__info">
+          <p class="ticket__brand">🎟️ Palco Aberto</p>
+          <h2 class="ticket__title">{{ t.sectorName }}</h2>
+          <dl class="ticket__data">
+            <div>
+              <dt>Fileira</dt>
+              <dd>{{ t.row }}</dd>
+            </div>
+            <div>
+              <dt>Assento</dt>
+              <dd>{{ t.number }}</dd>
+            </div>
+            <div>
+              <dt>Tipo</dt>
+              <dd>{{ typeLabels[t.type] }}</dd>
+            </div>
+            <div>
+              <dt>Valor</dt>
+              <dd>{{ t.price | brl }}</dd>
+            </div>
+          </dl>
+          <p class="ticket__holder">Titular: {{ o.buyerName }} · CPF {{ o.buyerCpfMasked }}</p>
+        </div>
+        <div class="ticket__qr">
+          <app-qr-code
+            [value]="qrValue(t.code)"
+            [label]="'QR Code do ingresso ' + t.code"
+            [pixels]="132"
+          />
+          <code class="ticket__code">{{ t.code }}</code>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <section class="card order-summary">
+    <h2>Resumo do pagamento</h2>
+    <dl class="totals">
+      <div>
+        <dt>Ingressos</dt>
+        <dd>{{ o.subtotal | brl }}</dd>
+      </div>
+      <div>
+        <dt>Taxa de conveniência</dt>
+        <dd>{{ o.fee | brl }}</dd>
+      </div>
+      <div class="totals__total">
+        <dt>Total</dt>
+        <dd>{{ o.total | brl }}</dd>
+      </div>
+      <div>
+        <dt>Pagamento</dt>
+        <dd>
+          {{ o.paymentLabel }}
+          @if (o.installments > 1) {
+            em {{ o.installments }}x
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Comprado em</dt>
+        <dd>{{ o.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+    </dl>
+    <div class="actions no-print">
+      <button type="button" class="btn" (click)="print()">Imprimir ingressos</button>
+      <a routerLink="/eventos" class="btn btn--ghost">Ver mais eventos</a>
+    </div>
+  </section>
+}

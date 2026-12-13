@@ -1,0 +1,66 @@
+<h1>Meus ingressos</h1>
+<p class="muted">
+  {{ orders.ticketCount() }}
+  {{ orders.ticketCount() === 1 ? 'ingresso salvo' : 'ingressos salvos' }} neste navegador.
+</p>
+
+@if (orders.orders().length) {
+  <section aria-labelledby="proximos">
+    <h2 id="proximos">Próximos eventos</h2>
+    @if (upcoming().length) {
+      <ul class="order-list">
+        @for (o of upcoming(); track o.id) {
+          <li class="card order-row">
+            <div>
+              <h3>
+                <a [routerLink]="['/meus-ingressos', o.id]">{{ o.eventTitle }}</a>
+              </h3>
+              <p class="muted">
+                <time [attr.datetime]="o.eventDate">{{
+                  o.eventDate | date: "dd/MM/yyyy 'às' HH:mm"
+                }}</time>
+                · {{ o.venue }}, {{ o.city }}
+              </p>
+            </div>
+            <p class="order-row__meta">
+              <span
+                >{{ o.tickets.length }}
+                {{ o.tickets.length === 1 ? 'ingresso' : 'ingressos' }}</span
+              >
+              <strong>{{ o.total | brl }}</strong>
+            </p>
+            <a
+              [routerLink]="['/meus-ingressos', o.id]"
+              class="btn btn--sm"
+              [attr.aria-label]="'Ver ingressos de ' + o.eventTitle"
+              >Ver ingressos</a
+            >
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Nenhum evento futuro.</p>
+    }
+  </section>
+  @if (past().length) {
+    <section aria-labelledby="passados">
+      <h2 id="passados">Eventos passados</h2>
+      <ul class="order-list">
+        @for (o of past(); track o.id) {
+          <li class="card order-row order-row--past">
+            <h3>
+              <a [routerLink]="['/meus-ingressos', o.id]">{{ o.eventTitle }}</a>
+            </h3>
+            <span class="muted">{{ o.eventDate | date: 'dd/MM/yyyy' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else {
+  <div class="empty card">
+    <p class="empty__icon" aria-hidden="true">🎫</p>
+    <p>Você ainda não comprou ingressos. Que tal escolher um show?</p>
+    <a routerLink="/eventos" class="btn">Explorar eventos</a>
+  </div>
+}

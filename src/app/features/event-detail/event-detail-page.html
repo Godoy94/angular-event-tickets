@@ -1,0 +1,88 @@
+@if (event(); as ev) {
+  <nav aria-label="Trilha de navegação" class="breadcrumb">
+    <a routerLink="/eventos">Eventos</a> <span aria-hidden="true">›</span>
+    <span>{{ ev.title }}</span>
+  </nav>
+
+  <section class="event-hero" [style.background]="ev.accent">
+    <span class="event-hero__poster" aria-hidden="true">{{ ev.poster }}</span>
+    <div>
+      <p class="event-hero__meta">
+        <span class="chip chip--light">{{ category() }}</span> {{ ev.ageRating }} ·
+        {{ ev.durationMinutes }} min
+      </p>
+      <h1>{{ ev.title }}</h1>
+      <p class="event-hero__artist">{{ ev.artist }}</p>
+      <p>
+        <time [attr.datetime]="ev.date">{{ ev.date | date: "EEEE, dd 'de' MMMM 'às' HH:mm" }}</time>
+        · {{ ev.venue }}, {{ ev.city }}
+      </p>
+    </div>
+  </section>
+
+  <p class="event-desc">{{ ev.description }}</p>
+
+  <div class="event-layout">
+    <section class="card" aria-labelledby="mapa-titulo">
+      <h2 id="mapa-titulo">Escolha seus assentos</h2>
+      <p class="muted">{{ availableCount() }} assentos disponíveis · até {{ max }} por pedido</p>
+      @if (otherEventInCart()) {
+        <p class="alert alert--info">
+          Você tem ingressos de outro evento no carrinho. Ao escolher um assento aqui, o carrinho
+          anterior será substituído.
+        </p>
+      }
+      @if (layout(); as lay) {
+        <app-seat-map
+          [event]="ev"
+          [layout]="lay"
+          [selectedIds]="selectedIds()"
+          (seatToggle)="onSeatToggle($event)"
+        />
+      }
+      <p class="sr-only" aria-live="polite">{{ message() }}</p>
+    </section>
+
+    <aside class="card summary" aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo">Setores e preços</h2>
+      <ul class="sector-list">
+        @for (sector of ev.sectors; track sector.id) {
+          <li>
+            <span
+              class="legend__swatch"
+              [style.background]="sector.color"
+              aria-hidden="true"
+            ></span>
+            <span>{{ sector.name }}</span>
+            <strong>{{ sector.price | brl }}</strong>
+          </li>
+        }
+      </ul>
+      <p class="muted small">Meia-entrada (50%) pode ser escolhida no carrinho.</p>
+
+      <h2>Sua seleção</h2>
+      @if (myItems().length) {
+        <app-reservation-timer />
+        <ul class="selection-list">
+          @for (item of myItems(); track item.seatId) {
+            <li>
+              <span>{{ item.sectorName }} · Fileira {{ item.row }}, assento {{ item.number }}</span>
+              <strong>{{ item.basePrice | brl }}</strong>
+            </li>
+          }
+        </ul>
+        <a routerLink="/carrinho" class="btn btn--block"
+          >Revisar carrinho ({{ myItems().length }})</a
+        >
+      } @else {
+        <p class="muted">Nenhum assento selecionado ainda.</p>
+      }
+    </aside>
+  </div>
+} @else {
+  <div class="empty card">
+    <h1>Evento não encontrado</h1>
+    <p>O evento pode ter sido encerrado ou o endereço está incorreto.</p>
+    <a routerLink="/eventos" class="btn">Ver eventos</a>
+  </div>
+}

@@ -1,0 +1,83 @@
+<h1>Carrinho</h1>
+
+@if (!cart.isEmpty() && event(); as ev) {
+  <app-reservation-timer />
+
+  <div class="cart-layout">
+    <section class="card" aria-labelledby="ingressos-titulo">
+      <h2 id="ingressos-titulo">{{ ev.title }}</h2>
+      <p class="muted">
+        <time [attr.datetime]="ev.date">{{ ev.date | date: "EEE, dd/MM/yyyy 'às' HH:mm" }}</time> ·
+        {{ ev.venue }}, {{ ev.city }}
+      </p>
+      <ul class="cart-items">
+        @for (item of cart.items(); track item.seatId) {
+          <li class="cart-item">
+            <div class="cart-item__info">
+              <strong>{{ item.sectorName }}</strong>
+              <span>Fileira {{ item.row }}, assento {{ item.number }}</span>
+            </div>
+            <div class="field field--inline">
+              <label [for]="'tipo-' + item.seatId">Tipo</label>
+              <select
+                [id]="'tipo-' + item.seatId"
+                [value]="item.type"
+                (change)="onTypeChange(item.seatId, $any($event.target).value)"
+              >
+                @for (opt of typeOptions; track opt.value) {
+                  <option [value]="opt.value" [selected]="opt.value === item.type">
+                    {{ opt.label }}
+                  </option>
+                }
+              </select>
+            </div>
+            <strong class="cart-item__price">{{ price(item.basePrice, item.type) | brl }}</strong>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              (click)="cart.remove(item.seatId)"
+              [attr.aria-label]="'Remover fileira ' + item.row + ', assento ' + item.number"
+            >
+              Remover
+            </button>
+          </li>
+        }
+      </ul>
+      <a [routerLink]="['/eventos', ev.id]" class="link">+ Escolher mais assentos</a>
+      @if (hasMeia()) {
+        <p class="alert alert--info">
+          Meia-entrada: apresente documento que comprove o direito (estudante, idoso, PcD, jovem de
+          baixa renda ou professor) na entrada do evento.
+        </p>
+      }
+    </section>
+
+    <aside class="card summary" aria-labelledby="total-titulo">
+      <h2 id="total-titulo">Resumo</h2>
+      <dl class="totals">
+        <div>
+          <dt>Ingressos ({{ cart.totals().count }})</dt>
+          <dd>{{ cart.totals().subtotal | brl }}</dd>
+        </div>
+        <div>
+          <dt>Taxa de conveniência ({{ feePercent }}%)</dt>
+          <dd>{{ cart.totals().fee | brl }}</dd>
+        </div>
+        <div class="totals__total">
+          <dt>Total</dt>
+          <dd>{{ cart.totals().total | brl }}</dd>
+        </div>
+      </dl>
+      <a routerLink="/checkout" class="btn btn--block">Ir para pagamento</a>
+      <button type="button" class="btn btn--ghost btn--block" (click)="cart.clear()">
+        Esvaziar carrinho
+      </button>
+    </aside>
+  </div>
+} @else {
+  <div class="empty card">
+    <p class="empty__icon" aria-hidden="true">🛒</p>
+    <p>Seu carrinho está vazio. Escolha um evento e selecione seus assentos no mapa.</p>
+    <a routerLink="/eventos" class="btn">Ver eventos</a>
+  </div>
+}

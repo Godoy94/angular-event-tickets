@@ -1,0 +1,77 @@
+<section class="hero">
+  <h1>Encontre seu próximo show</h1>
+  <p>
+    Shows, teatro, stand-up e festivais pelo Brasil. Escolha o assento no mapa e garanta seu
+    ingresso.
+  </p>
+</section>
+
+<form
+  class="filters card"
+  [formGroup]="form"
+  role="search"
+  aria-label="Filtrar eventos"
+  (ngSubmit)="applyFilters()"
+>
+  <div class="field field--grow">
+    <label for="f-q">Buscar</label>
+    <input id="f-q" type="search" formControlName="q" placeholder="Artista, evento ou local" />
+  </div>
+  <div class="field">
+    <label for="f-city">Cidade</label>
+    <select id="f-city" formControlName="city">
+      <option value="">Todas</option>
+      @for (city of cities(); track city) {
+        <option [value]="city">{{ city }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-category">Categoria</label>
+    <select id="f-category" formControlName="category">
+      <option value="">Todas</option>
+      @for (opt of categoryOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-period">Período</label>
+    <select id="f-period" formControlName="period">
+      <option value="">Qualquer data</option>
+      @for (opt of periodOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-from">A partir de</label>
+    <input id="f-from" type="date" formControlName="from" />
+  </div>
+</form>
+
+<div class="results-bar">
+  <p aria-live="polite" class="results-bar__count">
+    {{ results().length }}
+    {{ results().length === 1 ? 'evento encontrado' : 'eventos encontrados' }}
+  </p>
+  @if (active()) {
+    <button type="button" class="btn btn--ghost btn--sm" (click)="clearFilters()">
+      Limpar filtros
+    </button>
+  }
+</div>
+
+@if (results().length) {
+  <ul class="event-grid">
+    @for (event of results(); track event.id) {
+      <li><app-event-card [event]="event" /></li>
+    }
+  </ul>
+} @else {
+  <div class="empty card">
+    <p class="empty__icon" aria-hidden="true">🔎</p>
+    <p>Nenhum evento corresponde aos filtros escolhidos.</p>
+    <button type="button" class="btn" (click)="clearFilters()">Ver todos os eventos</button>
+  </div>
+}
