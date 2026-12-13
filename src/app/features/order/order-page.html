@@ -1,8 +1,10 @@
 @if (order(); as o) {
   @if (novo()) {
     <div class="alert alert--success" role="status">
-      🎉 Compra confirmada! Pedido <strong>{{ o.id }}</strong>. Enviamos (de mentirinha) os
-      ingressos para {{ o.buyerEmail }}.
+      <span
+        >🎉 Compra confirmada! Pedido <strong>{{ o.id }}</strong>. Enviamos (de mentirinha) os
+        ingressos para {{ o.buyerEmail }}.</span
+      >
     </div>
   }
   <nav aria-label="Trilha de navegação" class="breadcrumb no-print">
@@ -11,7 +13,7 @@
   </nav>
   <h1>{{ o.eventTitle }}</h1>
   <p class="muted">
-    <time [attr.datetime]="o.eventDate">{{
+    <time class="date-cap" [attr.datetime]="o.eventDate">{{
       o.eventDate | date: "EEEE, dd 'de' MMMM 'às' HH:mm"
     }}</time>
     · {{ o.venue }}, {{ o.city }}

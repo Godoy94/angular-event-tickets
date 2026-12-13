@@ -14,7 +14,9 @@
       <h1>{{ ev.title }}</h1>
       <p class="event-hero__artist">{{ ev.artist }}</p>
       <p>
-        <time [attr.datetime]="ev.date">{{ ev.date | date: "EEEE, dd 'de' MMMM 'às' HH:mm" }}</time>
+        <time class="date-cap" [attr.datetime]="ev.date">{{
+          ev.date | date: "EEEE, dd 'de' MMMM 'às' HH:mm"
+        }}</time>
         · {{ ev.venue }}, {{ ev.city }}
       </p>
     </div>

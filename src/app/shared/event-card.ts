@@ -22,7 +22,7 @@ import { BrlPipe } from './brl.pipe';
           <a [routerLink]="['/eventos', event().id]" class="stretched-link">{{ event().title }}</a>
         </h2>
         <p class="event-card__info">
-          <time [attr.datetime]="event().date">{{
+          <time class="date-cap" [attr.datetime]="event().date">{{
             event().date | date: "EEE, dd 'de' MMM · HH:mm"
           }}</time>
           <span>{{ event().venue }}</span>

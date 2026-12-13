@@ -238,9 +238,19 @@ a {
   margin: 0;
 }
 .breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   font-size: 0.9rem;
   margin-bottom: 1rem;
   color: var(--c-muted);
+}
+/* Primeira letra maiúscula em datas por extenso ("quarta-feira" -> "Quarta-feira"). */
+.date-cap {
+  display: inline-block;
+  &::first-letter {
+    text-transform: uppercase;
+  }
 }
 .link {
   font-weight: 600;
@@ -438,7 +448,6 @@ legend {
   color: var(--c-muted);
   margin: 0 0 0.5rem;
   time {
-    text-transform: capitalize;
     color: var(--c-text);
   }
 }
@@ -462,9 +471,6 @@ legend {
   }
   p {
     margin: 0.2rem 0;
-  }
-  time {
-    text-transform: capitalize;
   }
 }
 .event-hero__poster {
@@ -531,8 +537,12 @@ kbd {
   padding: 0 0.3rem;
   font-size: 0.8rem;
 }
+.seat-map__scroll {
+  overflow-x: auto;
+}
 .seat-map__svg {
   width: 100%;
+  min-width: 540px;
   height: auto;
   display: block;
   touch-action: manipulation;

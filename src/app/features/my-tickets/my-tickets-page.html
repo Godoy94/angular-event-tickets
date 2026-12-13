@@ -16,7 +16,7 @@
                 <a [routerLink]="['/meus-ingressos', o.id]">{{ o.eventTitle }}</a>
               </h3>
               <p class="muted">
-                <time [attr.datetime]="o.eventDate">{{
+                <time class="date-cap" [attr.datetime]="o.eventDate">{{
                   o.eventDate | date: "dd/MM/yyyy 'às' HH:mm"
                 }}</time>
                 · {{ o.venue }}, {{ o.city }}

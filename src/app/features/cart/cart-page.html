@@ -7,8 +7,10 @@
     <section class="card" aria-labelledby="ingressos-titulo">
       <h2 id="ingressos-titulo">{{ ev.title }}</h2>
       <p class="muted">
-        <time [attr.datetime]="ev.date">{{ ev.date | date: "EEE, dd/MM/yyyy 'às' HH:mm" }}</time> ·
-        {{ ev.venue }}, {{ ev.city }}
+        <time class="date-cap" [attr.datetime]="ev.date">{{
+          ev.date | date: "EEE, dd/MM/yyyy 'às' HH:mm"
+        }}</time>
+        · {{ ev.venue }}, {{ ev.city }}
       </p>
       <ul class="cart-items">
         @for (item of cart.items(); track item.seatId) {
